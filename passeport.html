@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon passeport · Toujours Positif</title>
+<meta name="theme-color" content="#0B5D4B">
+<script src="vendor/supabase.js"></script>
+<style>
+@font-face{font-family:"Unbounded";font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Unbounded";font-weight:900;font-display:swap;src:url(fonts/unbounded-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}
+:root{--cover:#0B5D4B;--cover-d:#063D31;--paper:#E8EEF3;--ink:#0E1B2C;--sun:#FFCF33;--red:#D62839;--blue:#1F4FD8;--mut:#4A5B70;--line:#B9C6D3;
+  color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cover);background-image:repeating-radial-gradient(circle at 50% -20%,transparent 0 22px,rgba(255,207,51,.07) 22px 23px);
+  color:var(--ink);font:500 17px/1.5 "Figtree",system-ui,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:0 auto;padding:22px 16px 56px}
+h1,h2,h3{font-family:"Unbounded",system-ui,sans-serif;margin:0;line-height:1.1}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+
+.top{display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:22px}
+.mark{display:flex;align-items:center;gap:10px;font:900 1.05rem/1 "Unbounded",sans-serif;text-decoration:none}
+.plus{width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--cover-d);display:grid;place-items:center;font:900 1.5rem/1 "Unbounded",sans-serif;transform:rotate(-8deg)}
+.top .grow{flex:1}
+.who{font-weight:700;font-size:.95rem}
+button,.btn{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:999px;padding:11px 20px;background:var(--sun);color:var(--cover-d);text-decoration:none;display:inline-block;transition:transform .12s}
+button:hover,.btn:hover{transform:translateY(-2px)}
+button:disabled{opacity:.5;cursor:wait;transform:none}
+.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.dark{background:var(--ink);color:#fff}
+.sm{padding:7px 14px;font-size:.9rem}
+
+/* couverture (visiteur) */
+.cover{text-align:center;color:#fff;padding:34px 0 10px}
+.cover .big{width:min(240px,60vw);aspect-ratio:3/4;margin:0 auto 26px;border-radius:14px 22px 22px 14px;background:var(--cover-d);border:3px solid var(--sun);
+  box-shadow:inset 10px 0 0 rgba(0,0,0,.25),0 18px 0 -6px rgba(0,0,0,.22);display:grid;place-content:center;gap:10px;color:var(--sun)}
+.cover .big b{font:900 4.2rem/1 "Unbounded",sans-serif}
+.cover .big span{font:700 .8rem/1.3 "Unbounded",sans-serif;letter-spacing:.06em}
+.cover h1{font-size:clamp(1.8rem,6vw,3.1rem);max-width:16ch;margin:0 auto 12px}
+.cover p{max-width:44ch;margin:0 auto 22px;color:#CFE6DF}
+
+/* passeport ouvert */
+.book{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--paper);border-radius:10px 20px 20px 10px;box-shadow:0 18px 0 -6px rgba(0,0,0,.25);overflow:hidden;position:relative}
+.book::after{content:"";position:absolute;top:0;bottom:0;left:41.66%;width:30px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(14,27,44,.16),transparent);pointer-events:none}
+@media(max-width:760px){.book{grid-template-columns:1fr}.book::after{display:none}}
+.page{padding:26px 24px;background-image:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 9px,rgba(31,79,216,.06) 9px 10px)}
+.page+.page{border-left:1px dashed var(--line)}
+@media(max-width:760px){.page+.page{border-left:0;border-top:1px dashed var(--line)}}
+.page h2{font-size:1rem;margin-bottom:16px}
+.id{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;margin-bottom:18px}
+.photo{width:96px;height:120px;border-radius:6px;background:var(--sun);border:3px solid var(--ink);display:grid;place-items:center;font:900 2.8rem/1 "Unbounded",sans-serif}
+.name{font:900 1.5rem/1.05 "Unbounded",sans-serif;overflow-wrap:anywhere}
+.meta{color:var(--mut);font-size:.9rem;margin-top:6px}
+.num{font:700 .95rem/1 "Unbounded",sans-serif;letter-spacing:.08em;color:var(--red);margin-top:8px}
+.tally{display:flex;gap:10px;margin:0 0 16px}
+.tally div{flex:1;border:2px solid var(--ink);border-radius:10px;padding:8px 10px}
+.tally b{display:block;font:900 1.5rem/1 "Unbounded",sans-serif}
+.tally span{font-size:.82rem;color:var(--mut)}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.slot{display:block;text-decoration:none;text-align:center}
+.ring{--c:var(--line);aspect-ratio:1;border-radius:50%;border:4px solid var(--c);outline:2px solid var(--c);outline-offset:-12px;display:grid;place-content:center;padding:18px;color:var(--c);transform:rotate(var(--r,0deg))}
+.ring strong{font:900 .82rem/1.15 "Unbounded",sans-serif;overflow-wrap:anywhere}
+.ring small{font:700 .72rem/1.2 "Figtree",sans-serif;margin-top:5px}
+.slot.empty .ring{border-style:dashed;outline:0;background:rgba(255,255,255,.55)}
+.slot.empty .ring strong{color:var(--mut)}
+.slot .cap{font-size:.84rem;color:var(--mut);margin-top:8px;display:block}
+.slot.have .ring{background:rgba(255,255,255,.5);animation:thud .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*.18s + .2s)}
+.slot:hover .ring{transform:rotate(0)}
+.new{display:inline-block;background:var(--red);color:#fff;font:700 .7rem/1 "Figtree";padding:3px 7px;border-radius:99px;margin-left:4px;vertical-align:middle}
+@keyframes thud{from{opacity:0;transform:rotate(var(--r)) scale(1.9)}to{opacity:1;transform:rotate(var(--r)) scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:760px){.below{grid-template-columns:1fr}}
+.panel{background:var(--paper);border-radius:16px;padding:22px}
+.panel h2{font-size:1rem;margin-bottom:6px}
+.hint{color:var(--mut);font-size:.92rem;margin:0 0 14px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.badges li{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;font-size:.9rem}
+.badges small{display:block;color:var(--mut);font-weight:500}
+.recs{margin:12px 0 0;padding:0;list-style:none;font-size:.95rem}
+.recs li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}
+.recs b{font-family:"Unbounded";font-size:.9rem}
+.search{display:flex;gap:8px;margin-bottom:12px}
+input{font:inherit;width:100%;padding:11px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.people{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.person{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.person .row{display:flex;align-items:center;gap:10px}
+.person .row b{flex:1;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:.8rem;font-weight:700;color:#fff;border-radius:99px;padding:2px 9px}
+
+dialog{border:0;border-radius:18px;padding:26px;max-width:400px;width:calc(100% - 28px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(6,61,49,.8)}
+dialog h2{font-size:1.15rem;margin-bottom:14px}
+.f{margin:0 0 12px}
+.f label{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.chk{display:flex;gap:8px;font-size:.85rem;color:var(--mut);align-items:flex-start;margin:0 0 14px}
+.chk input{width:auto;margin-top:3px}
+.err{color:#B00020;font-weight:700;min-height:1.4em;margin:8px 0 0}
+.sw{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-weight:700;margin-top:10px;border-radius:0}
+.say{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
+footer{margin-top:30px;color:#9CC7BC;font-size:.88rem;text-align:center}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <a class="mark" href="index.html"><span class="plus">+</span>Toujours Positif</a>
+    <span class="grow"></span>
+    <span class="who" id="who" hidden></span>
+    <button class="ghost sm" id="btnIn">Se connecter</button>
+    <button class="ghost sm" id="btnOut" hidden>Se déconnecter</button>
+  </header>
+
+  <!-- visiteur : couverture fermée -->
+  <section class="cover" id="cover">
+    <div class="big"><b>+</b><span>PASSEPORT<br>TOUJOURS POSITIF</span></div>
+    <h1>Un seul compte pour tous nos petits sites.</h1>
+    <p>Chaque site où tu t’inscris laisse un tampon dans ton passeport. Tes succès et tes records te suivent, et tes potes peuvent les voir.</p>
+    <button id="btnOpen">Ouvrir mon passeport</button>
+  </section>
+
+  <!-- connecté : passeport ouvert -->
+  <div id="app" hidden>
+    <div class="book">
+      <section class="page" aria-label="Identité">
+        <h2>Passeport</h2>
+        <div class="id">
+          <div class="photo" id="photo">?</div>
+          <div><div class="name" id="pseudo"></div><div class="meta" id="since"></div><div class="num" id="num"></div></div>
+        </div>
+        <div class="tally">
+          <div><b id="nStamps">0</b><span>tampons</span></div>
+          <div><b id="nAch">0</b><span>succès</span></div>
+        </div>
+        <p class="meta" id="mail"></p>
+        <label class="chk"><input type="checkbox" id="pub"><span>Mon profil peut être trouvé par pseudo et suivi par les autres</span></label>
+        <a class="btn dark sm" href="https://toujourspositif.github.io/mondegoutdemmi/profil.html">Pseudo, email, mot de passe, mes données</a>
+      </section>
+      <section class="page" aria-label="Tampons">
+        <h2>Tampons</h2>
+        <div class="slots" id="slots"></div>
+      </section>
+    </div>
+
+    <div class="below">
+      <section class="panel">
+        <h2>Succès et records</h2>
+        <p class="hint" id="achHint"></p>
+        <ul class="badges" id="badges"></ul>
+        <ul class="recs" id="recs"></ul>
+      </section>
+      <section class="panel">
+        <h2>Mes potes</h2>
+        <p class="hint">Cherche un pseudo pour t’abonner et voir ses tampons et ses records.</p>
+        <form class="search" id="searchForm">
+          <input id="q" type="text" maxlength="20" placeholder="Pseudo de ton pote" aria-label="Rechercher un pseudo" autocomplete="off">
+          <button class="dark" type="submit">Chercher</button>
+        </form>
+        <ul class="people" id="results"></ul>
+        <ul class="people" id="friends" style="margin-top:12px"></ul>
+        <p class="hint" id="friendsEmpty" hidden>Tu ne suis personne pour l’instant.</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- visiteur : catalogue public -->
+  <section class="panel" id="catalog" style="margin-top:22px" hidden>
+    <h2>Les sites</h2>
+    <p class="hint">Ouvre-les sans compte ou crée ton passeport pour garder la trace.</p>
+    <div class="slots" id="catSlots"></div>
+  </section>
+
+  <footer>Mêmes comptes que <a href="https://toujourspositif.github.io/mondegoutdemmi/">Mon dégoût de MMI</a>. Une seule adresse email pour tout.</footer>
+</main>
+
+<dialog id="dlg">
+  <form id="authForm" novalidate>
+    <h2 id="dlgTitle">Connexion</h2>
+    <div class="f" id="fPseudo" hidden><label for="pseudoIn">Pseudo (2 à 20 caractères)</label><input id="pseudoIn" maxlength="20" autocomplete="nickname"></div>
+    <div class="f"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+    <div class="f"><label for="pass">Mot de passe (6 caractères minimum)</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <label class="chk" id="fConsent" hidden><input type="checkbox" id="consent"><span>J’ai 15 ans ou plus et j’accepte la <a href="https://toujourspositif.github.io/mondegoutdemmi/confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a> et les <a href="https://toujourspositif.github.io/mondegoutdemmi/cgu.html" target="_blank" rel="noopener">CGU</a>.</span></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="dark" type="submit" id="submit">Se connecter</button>
+      <button class="ghost sm" type="button" id="cancel" style="color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)">Annuler</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="sw" type="button" id="swap">Pas encore de compte ? Crée ton passeport</button>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var SUPABASE_URL = "https://jkqkohhfoqaeszfzykbo.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_wZPckTyWZG-D9gs6HorRKA_snXc1h_O";
+var CONSENT_VERSION = "2026-11-26";
+// Secours si la table "games" n'existe pas encore dans Supabase
+var FALLBACK = [
+  {slug:"mon-degout-de-mmi",name:"Mon dégoût de MMI",tagline:"Le tube de dégoût",url:"https://toujourspositif.github.io/mondegoutdemmi/",color:"#D62839",needs_account:true},
+  {slug:"palmares",name:"Palmarès",tagline:"Le bilan de ton groupe",url:"https://toujourspositif.github.io/Palmares/",color:"#1F4FD8",needs_account:false}
+];
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var $ = function(id){ return document.getElementById(id); };
+var games = FALLBACK, user = null, signup = false, following = {};
+
+function h(tag, attrs){
+  var n = document.createElement(tag);
+  for(var k in (attrs||{})){
+    if(k === "text") n.textContent = attrs[k];
+    else if(k === "style") n.style.cssText = attrs[k];
+    else n.setAttribute(k, attrs[k]);
+  }
+  for(var i = 2; i < arguments.length; i++) if(arguments[i]) n.appendChild(arguments[i]);
+  return n;
+}
+function say(t){ var d = h("div",{class:"say",role:"status",text:t}); document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3500); }
+function rot(slug){ var s = 0; for(var i = 0; i < slug.length; i++) s = (s*31 + slug.charCodeAt(i)) % 997; return (s % 25) - 12; }
+function fmt(d){ return new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}); }
+function gameBy(slug){ return games.filter(function(g){ return g.slug === slug; })[0]; }
+function frErr(m){
+  m = (m||"").toLowerCase();
+  if(m.indexOf("invalid login") > -1) return "Email ou mot de passe incorrect.";
+  if(m.indexOf("not confirmed") > -1) return "Confirme d’abord ton email avec le lien reçu.";
+  if(m.indexOf("already") > -1) return "Cette adresse est déjà utilisée : connecte-toi avec.";
+  if(m.indexOf("rate limit") > -1 || m.indexOf("too many") > -1) return "Trop de tentatives. Patiente un peu.";
+  return "Ça n’a pas marché. Réessaie dans un instant.";
+}
+
+/* ---------- tampons / catalogue ---------- */
+function slot(g, stamp, i){
+  var have = !!stamp;
+  var ring = h("div",{class:"ring",style:"--c:" + (have ? g.color : "") + ";--r:" + rot(g.slug) + "deg"},
+    h("strong",{text:g.name}),
+    have ? h("small",{text:fmt(stamp.first_seen_at)}) : null);
+  var cap = h("span",{class:"cap",text: have ? g.tagline : (g.needs_account ? "Ouvre ce site pour être tamponné" : "Libre accès, pas de compte")});
+  if(g.is_new) cap.appendChild(h("span",{class:"new",text:"nouveau"}));
+  var a = h("a",{class:"slot " + (have ? "have" : "empty"),href:g.url,style:"--i:" + i,"aria-label":g.name + (have ? ", tamponné" : ", à découvrir")}, ring, cap);
+  return a;
+}
+function drawSlots(stampMap){
+  var box = $("slots"); box.textContent = "";
+  var n = 0;
+  games.forEach(function(g, i){ var s = stampMap[g.slug]; if(s) n++; box.appendChild(slot(g, s, i)); });
+  $("nStamps").textContent = n;
+}
+async function loadGames(){
+  var r = await sb.from("games").select("*").order("sort");
+  if(!r.error && r.data && r.data.length) games = r.data;
+  var c = $("catSlots"); c.textContent = "";
+  games.forEach(function(g, i){ c.appendChild(slot(g, null, i)); });
+}
+
+/* ---------- données du passeport ---------- */
+async function ensureProfile(){
+  var r = await sb.from("profiles").select("pseudo,is_public").eq("id", user.id).maybeSingle();
+  if(r.data) return r.data;
+  var meta = (user.user_metadata && user.user_metadata.pseudo) || (user.email||"pote").split("@")[0];
+  var name = String(meta).slice(0, 20), tries = 0, ins;
+  do{
+    ins = await sb.from("profiles").insert({ id: user.id, pseudo: name }).select("pseudo,is_public").single();
+    if(ins.error && ins.error.code === "23505"){ name = String(meta).slice(0, 15) + Math.floor(Math.random()*900 + 100); tries++; }
+    else break;
+  } while(tries < 5);
+  return ins.data || { pseudo: name, is_public: true };
+}
+$("pub").addEventListener("change", async function(){
+  var r = await sb.from("profiles").update({ is_public: $("pub").checked }).eq("id", user.id);
+  say(r.error ? "Changement impossible pour le moment." : ($("pub").checked ? "Profil visible dans la recherche." : "Profil masqué."));
+  if(r.error) $("pub").checked = !$("pub").checked;
+});
+async function loadMine(){
+  var res = await Promise.all([
+    ensureProfile(),
+    sb.from("user_games").select("game_slug,first_seen_at").eq("user_id", user.id),
+    sb.from("user_achievements").select("achievement_id,unlocked_at,achievements(name,icon,game_slug)").eq("user_id", user.id),
+    sb.from("user_records").select("game_slug,label,value").eq("user_id", user.id),
+    sb.from("follows").select("followee_id").eq("follower_id", user.id)
+  ]);
+  var pseudo = (res[0] && res[0].pseudo) || (user.user_metadata && user.user_metadata.pseudo) || (user.email||"").split("@")[0];
+  $("pub").checked = !res[0] || res[0].is_public !== false;
+  $("pseudo").textContent = pseudo;
+  $("photo").textContent = pseudo.charAt(0).toUpperCase();
+  $("who").textContent = pseudo;
+  $("since").textContent = "Membre depuis le " + fmt(user.created_at);
+  $("num").textContent = "N° TP-" + user.id.slice(0, 6).toUpperCase();
+  $("mail").textContent = user.email;
+
+  var stamps = {};
+  (res[1].data || []).forEach(function(s){ stamps[s.game_slug] = s; });
+  drawSlots(stamps);
+
+  var ach = res[2].data || [], recs = res[3].data || [];
+  $("nAch").textContent = ach.length;
+  var b = $("badges"); b.textContent = "";
+  ach.forEach(function(a){
+    var info = a.achievements || {}, g = gameBy(info.game_slug);
+    b.appendChild(h("li",{text:(info.icon||"★") + " " + (info.name||a.achievement_id)}, h("small",{text:(g?g.name:"") + " · " + fmt(a.unlocked_at)})));
+  });
+  var r = $("recs"); r.textContent = "";
+  recs.forEach(function(x){
+    var g = gameBy(x.game_slug);
+    r.appendChild(h("li",{}, h("span",{text:(g?g.name:x.game_slug) + " · " + x.label}), h("b",{text:x.value})));
+  });
+  $("achHint").textContent = (ach.length || recs.length) ? "" : "Rien pour l’instant. Les succès et les records de chaque site apparaîtront ici dès qu’ils seront activés.";
+
+  following = {};
+  (res[4].data || []).forEach(function(f){ following[f.followee_id] = true; });
+  loadFriends();
+}
+
+/* ---------- potes ---------- */
+function personCard(p, isFriend){
+  var btn = h("button",{class:"sm " + (isFriend ? "ghost" : "dark"),type:"button",style: isFriend ? "color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)" : "",text: isFriend ? "Ne plus suivre" : "Suivre"});
+  btn.addEventListener("click", async function(){
+    btn.disabled = true;
+    var r = isFriend
+      ? await sb.from("follows").delete().eq("follower_id", user.id).eq("followee_id", p.id)
+      : await sb.from("follows").insert({ follower_id: user.id, followee_id: p.id });
+    if(r.error){ say("Action impossible pour le moment."); btn.disabled = false; return; }
+    if(isFriend) delete following[p.id]; else following[p.id] = true;
+    if(!isFriend) $("results").textContent = "";
+    loadFriends();
+  });
+  var li = h("li",{class:"person"}, h("div",{class:"row"}, h("b",{text:p.pseudo}), btn));
+  if(isFriend){
+    var chips = h("div",{class:"chips"});
+    (p.games || []).forEach(function(s){ var g = gameBy(s); if(g) chips.appendChild(h("span",{class:"chip",style:"background:" + g.color,text:g.name})); });
+    if(p.achievements) chips.appendChild(h("span",{class:"chip",style:"background:var(--ink)",text:p.achievements + " succès"}));
+    if(!chips.childNodes.length) chips.appendChild(h("span",{class:"meta",text:"Aucun tampon pour l’instant."}));
+    li.appendChild(chips);
+    if((p.records||[]).length){
+      var ul = h("ul",{class:"recs"});
+      p.records.forEach(function(x){ var g = gameBy(x.game); ul.appendChild(h("li",{}, h("span",{text:(g?g.name:x.game) + " · " + x.label}), h("b",{text:x.value}))); });
+      li.appendChild(ul);
+    }
+  }
+  return li;
+}
+async function loadFriends(){
+  var r = await sb.rpc("friends_overview");
+  var box = $("friends"); box.textContent = "";
+  var list = (!r.error && Array.isArray(r.data)) ? r.data : [];
+  list.forEach(function(p){ box.appendChild(personCard(p, true)); });
+  $("friendsEmpty").hidden = list.length > 0;
+}
+$("searchForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var q = $("q").value.trim(), box = $("results"); box.textContent = "";
+  if(q.length < 2){ say("Tape au moins 2 lettres."); return; }
+  var r = await sb.rpc("search_profiles", { p_q: q });
+  if(r.error){ say("Recherche impossible pour le moment."); return; }
+  if(!r.data.length){ box.appendChild(h("li",{class:"hint",text:"Aucun pseudo trouvé pour « " + q + " »."})); return; }
+  r.data.forEach(function(p){ if(!following[p.id]) box.appendChild(personCard(p, false)); });
+});
+
+/* ---------- connexion ---------- */
+var dlg = $("dlg");
+function mode(s){
+  signup = s;
+  $("dlgTitle").textContent = s ? "Crée ton passeport" : "Connexion";
+  $("submit").textContent = s ? "Créer mon compte" : "Se connecter";
+  $("swap").textContent = s ? "Déjà un compte ? Connecte-toi" : "Pas encore de compte ? Crée ton passeport";
+  $("fPseudo").hidden = !s; $("fConsent").hidden = !s;
+  $("pass").autocomplete = s ? "new-password" : "current-password";
+  $("err").textContent = "";
+}
+function openDlg(s){ mode(s); dlg.showModal(); }
+$("btnIn").addEventListener("click", function(){ openDlg(false); });
+$("btnOpen").addEventListener("click", function(){ openDlg(true); });
+$("swap").addEventListener("click", function(){ mode(!signup); });
+$("cancel").addEventListener("click", function(){ dlg.close(); });
+$("btnOut").addEventListener("click", async function(){ await sb.auth.signOut(); });
+
+$("authForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  var err = $("err"); err.textContent = "";
+  var email = $("email").value.trim(), pass = $("pass").value, pseudo = $("pseudoIn").value.trim();
+  if(!email || pass.length < 6){ err.textContent = "Email et mot de passe (6 caractères minimum) requis."; return; }
+  var btn = $("submit"); btn.disabled = true;
+  try{
+    if(signup){
+      if(pseudo.length < 2 || pseudo.length > 20){ err.textContent = "Choisis un pseudo de 2 à 20 caractères."; return; }
+      var av = await sb.rpc("pseudo_available", { p_pseudo: pseudo });
+      if(!av.error && av.data === false){ err.textContent = "Ce pseudo est déjà pris."; return; }
+      if(!$("consent").checked){ err.textContent = "Coche la case pour confirmer ton âge et accepter les CGU."; return; }
+      var r = await sb.auth.signUp({ email: email, password: pass, options: {
+        emailRedirectTo: location.origin + location.pathname,
+        data: { pseudo: pseudo, consent_at: new Date().toISOString(), consent_version: CONSENT_VERSION, age_min_confirmed: true } } });
+      if(r.error){ err.textContent = frErr(r.error.message); return; }
+      dlg.close();
+      if(!r.data.session) say("Compte créé ! Clique sur le lien reçu par email, puis connecte-toi.");
+    } else {
+      var r2 = await sb.auth.signInWithPassword({ email: email, password: pass });
+      if(r2.error){ err.textContent = frErr(r2.error.message); return; }
+      dlg.close();
+    }
+    $("pass").value = "";
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- état de session ---------- */
+async function render(session){
+  user = session ? session.user : null;
+  var on = !!user;
+  $("cover").hidden = on; $("catalog").hidden = on;
+  $("app").hidden = !on; $("who").hidden = !on; $("btnOut").hidden = !on; $("btnIn").hidden = on;
+  if(on){ await gamesReady; await loadMine(); }
+}
+sb.auth.onAuthStateChange(function(ev, session){
+  if(ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "SIGNED_OUT") setTimeout(function(){ render(session); }, 0);
+});
+var gamesReady = loadGames();
+})();
+</script>
+</body>
+</html>
