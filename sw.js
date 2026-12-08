@@ -4,7 +4,7 @@
  * - Fichiers statiques du site : cache d'abord, mis à jour en arrière-plan.
  * - Tout ce qui vient d'ailleurs (Supabase, autres mini-sites) passe directement par le réseau : jamais mis en cache.
  * Pour forcer une mise à jour chez tout le monde, change le numéro de VERSION. */
-const VERSION = "v3";
+const VERSION = "v2";
 const CACHE = "toujours-positif-" + VERSION;
 const SHELL = [
   "./",

@@ -1222,7 +1222,9 @@
     </section>
 
     <footer>Mêmes comptes que <a href="https://toujourspositif.github.io/mondegoutdemmi/">Mon dégoût de MMI</a>. Une
-      seule adresse email pour tout.</footer>
+      seule adresse email pour tout.
+      <div style="margin-top:14px"><button type="button" class="btn sm" data-install style="display:none">Installer l’app</button></div>
+    </footer>
   </main>
 
   <dialog id="bdlg" aria-label="Détail du badge">
@@ -1642,6 +1644,7 @@
       var gamesReady = loadGames();
     })();
   </script>
+  <script src="install.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {

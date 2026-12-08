@@ -466,8 +466,7 @@
         <div class="cta">
           <a class="btn" href="#sites">Voir les sites</a>
           <a class="btn ghost" href="#passeport">C’est quoi le passeport ?</a>
-          <button type="button" class="btn dark" id="inst" hidden>Installer l’app</button>
-    
+          <button type="button" class="btn dark" data-install style="display:none">Installer l’app</button>
         </div>
       </div>
       <div class="big" aria-hidden="true"><b>+</b><span>PASSEPORT<br>TOUJOURS POSITIF</span></div>
@@ -549,12 +548,6 @@
         });
       } catch (e) { }
     })();
-/* installation (PC et mobile) */
-      window.addEventListener("beforeinstallprompt", e => {e.preventDefault(); deferred = e; $("#inst").hidden = false});
-      $("#inst").onclick = async () => {if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#inst").hidden = true};
-      window.addEventListener("appinstalled", () => {$("#inst").hidden = true});
-      if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    
   </script>
   <script src="install.js"></script>
   <script>
