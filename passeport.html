@@ -1296,7 +1296,11 @@
         drapeau: "M6 21V4 M6 5h12l-2 4 2 4H6",
         coeur: "M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.5-8 11-8 11z",
         cadenas: "M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3",
-        inconnu: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1.5-1 2 M12 18h.01"
+        inconnu: "M9 9a3 3 0 1 1 4 3c-1 .5-1 1.5-1 2 M12 18h.01",
+        etoile: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+        classeur: "M4 5h6l2 2h8v12H4z M4 10h16",
+        cartes: "M9 4h10v13H9z M5 8v12h10",
+        couronne: "M4 18L3 8l5 4 4-7 4 7 5-4-1 10z M4 21h16"
       };
       var RAR = {"commun": {c: "#5B7083", n: 1, l: "Commun"}, "rare": {c: "#1F4FD8", n: 2, l: "Rare"}, "épique": {c: "#7A2DBA", n: 3, l: "Épique"}, "légendaire": {c: "#B77A00", n: 4, l: "Légendaire"}};
       function svgIcon(key) {
@@ -1312,7 +1316,7 @@
         var ring = h("div", {class: "ring", style: "--c:" + (have ? g.color : "") + ";--r:" + rot(g.slug) + "deg;--logo:" + logoVar(g)},
           h("strong", {text: g.name}),
           have ? h("small", {text: fmt(stamp.first_seen_at)}) : null);
-        var cap = h("span", {class: "cap", text: have ? g.tagline : (g.needs_account ? "Ouvre ce site pour être tamponné" : "Libre accès, pas de compte")});
+        var cap = h("span", {class: "cap", text: have ? g.tagline : (g.needs_account ? "Ouvre ce site pour être tamponné" : "Compte facultatif : garde ton classeur")});
         if (g.is_new) cap.appendChild(h("span", {class: "new", text: "nouveau"}));
         return h("a", {class: "slot " + (have ? "have" : "empty"), href: g.url, style: "--i:" + i, "aria-label": g.name + (have ? ", tamponné" : ", à découvrir")}, ring, cap);
       }
@@ -1354,6 +1358,7 @@
         fact("Statut", locked ? "À débloquer" : "Obtenu le " + fmt(b.unlocked_at));
         if (b.holders != null) fact("Détenteurs", b.holders + " sur " + b.total_users);
         if (b.rank) fact("Ton rang", b.rank === 1 ? "1er à l’avoir" : b.rank + "e à l’avoir");
+        if (b.declarative != null) fact("Origine", b.declarative ? "Déclaré par le site (non vérifiable)" : "Calculé par le serveur");
         if (b.is_private != null) fact("Visibilité", b.is_private ? "Privé : visible par toi seul" : "Public : tes amis le voient");
         box.appendChild(ul);
         if (locked && b.target > 1 && b.progress != null) {
