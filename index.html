@@ -509,7 +509,7 @@
       // Secours si la table "games" n'est pas encore remplie. Les nouveaux sites s'ajoutent dans Supabase (table games).
       var FALLBACK = [
         {slug: "mon-degout-de-mmi", name: "Mon dégoût de MMI", logo: "logos/mon-degout.png", blurb: "Remplis ton tube selon ton degré de dégoût : plus il est plein, plus tu es écœuré. Tiens ton journal de bord pour dire ce qui va et ce qui ne va pas, et échange avec les autres dans le fil d’actualités. Tout se passe en clubs : crée le tien et partage avec tes amis votre dégoût de ce que vous voulez.", url: "https://toujourspositif.github.io/mondegoutdemmi/", color: "#D62839", needs_account: true},
-        {slug: "palmares", name: "Palmarès", logo: "logos/palmares.png", blurb: "Exporte une conversation WhatsApp et découvre qui a dit quoi dans ton groupe cette année, présenté en cartes façon récap de fin d’année de Spotify.", url: "https://toujourspositif.github.io/Palmares/", color: "#1F4FD8", needs_account: true}
+        {slug: "palmares", name: "Palmarès", logo: "logos/palmares.svg", blurb: "Exporte une conversation WhatsApp et découvre qui a dit quoi dans ton groupe cette année, présenté en cartes façon récap de fin d’année de Spotify. Avec un compte, garde tes analyses dans ton classeur et collectionne les cartes rares.", url: "https://toujourspositif.github.io/Palmares/", color: "#1F4FD8", needs_account: false}
       ];
       function h(tag, attrs) {
         var n = document.createElement(tag);
@@ -526,7 +526,7 @@
           box.appendChild(h("article", {class: "site"},
             h("div", {class: "ring", style: "--c:" + g.color + ";--r:" + rot(g.slug) + "deg", "aria-hidden": "true"}, g.logo ? h("img", {src: g.logo, alt: "", width: "64", height: "64", loading: "lazy"}) : h("span", {text: g.name.charAt(0)})),
             title,
-            h("span", {class: "tag", text: g.needs_account ? "Avec compte Toujours Positif" : "Sans compte"}),
+            h("span", {class: "tag", text: g.needs_account ? "Avec compte Toujours Positif" : "Compte facultatif"}),
             h("p", {text: g.blurb || g.tagline || ""}),
             h("a", {class: "btn dark", href: g.url, text: "Ouvrir " + g.name})));
         });
