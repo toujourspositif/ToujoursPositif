@@ -1,8 +1,562 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<title>Toujours Positif</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0; url=tp/index.html">
-<link rel="canonical" href="tp/index.html">
-<script>location.replace("tp/index.html" + location.search + location.hash);</script>
-</head><body><p><a href="tp/index.html">Aller sur Toujours Positif</a></p></body></html>
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Toujours Positif · des petits sites pour rigoler entre potes</title>
+  <meta name="description"
+    content="Toujours Positif regroupe de petits sites pour s’amuser entre amis, avec un seul compte pour tous.">
+    <meta name="theme-color" content="#0B5D4B">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Toujours +">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="vendor/supabase.js"></script>
+  <style>
+    @font-face {
+      font-family: "Unbounded";
+      font-weight: 700;
+      font-display: swap;
+      src: url(fonts/unbounded-latin-700-normal.woff2) format("woff2")
+    }
+
+    @font-face {
+      font-family: "Unbounded";
+      font-weight: 900;
+      font-display: swap;
+      src: url(fonts/unbounded-latin-900-normal.woff2) format("woff2")
+    }
+
+    @font-face {
+      font-family: "Figtree";
+      font-weight: 500;
+      font-display: swap;
+      src: url(fonts/figtree-latin-500-normal.woff2) format("woff2")
+    }
+
+    @font-face {
+      font-family: "Figtree";
+      font-weight: 700;
+      font-display: swap;
+      src: url(fonts/figtree-latin-700-normal.woff2) format("woff2")
+    }
+
+    :root {
+      --cover: #0B5D4B;
+      --cover-d: #063D31;
+      --paper: #E8EEF3;
+      --ink: #0E1B2C;
+      --sun: #FFCF33;
+      --red: #D62839;
+      --mut: #4A5B70;
+      --line: #B9C6D3;
+      color-scheme: light;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+      scroll-behavior: smooth
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--cover);
+      background-image: repeating-radial-gradient(circle at 50% -20%, transparent 0 22px, rgba(255, 207, 51, .07) 22px 23px);
+      color: var(--ink);
+      font: 500 17px/1.55 "Figtree", system-ui, sans-serif
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 22px 16px 56px
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: "Unbounded", system-ui, sans-serif;
+      margin: 0;
+      line-height: 1.1
+    }
+
+    a {
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--sun);
+      outline-offset: 3px
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      margin-bottom: 46px
+    }
+
+    .top .grow {
+      flex: 1
+    }
+
+    .mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font: 900 1.05rem/1 "Unbounded", sans-serif;
+      text-decoration: none
+    }
+
+    .plus {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--sun);
+      color: var(--cover-d);
+      display: grid;
+      place-items: center;
+      font: 900 1.5rem/1 "Unbounded", sans-serif;
+      transform: rotate(-8deg)
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 700;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      background: var(--sun);
+      color: var(--cover-d);
+      text-decoration: none;
+      display: inline-block;
+      transition: transform .12s
+    }
+
+    .btn:hover {
+      transform: translateY(-2px)
+    }
+
+    .ghost {
+      background: transparent;
+      color: #fff;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55)
+    }
+
+    .dark {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .hero {
+      color: #fff;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 64px
+    }
+
+    @media(max-width:760px) {
+      .hero {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 6.4vw, 3.6rem);
+      margin-bottom: 18px
+    }
+
+    .hero p {
+      max-width: 46ch;
+      color: #CFE6DF;
+      margin: 0 0 24px;
+      font-size: 1.1rem
+    }
+
+    .cta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .big {
+      width: min(230px, 56vw);
+      aspect-ratio: 3/4;
+      margin: 0 auto;
+      border-radius: 14px 22px 22px 14px;
+      background: var(--cover-d);
+      border: 3px solid var(--sun);
+      transform: rotate(4deg);
+      box-shadow: inset 10px 0 0 rgba(0, 0, 0, .25), 0 18px 0 -6px rgba(0, 0, 0, .22);
+      display: grid;
+      place-content: center;
+      gap: 10px;
+      color: var(--sun);
+      text-align: center
+    }
+
+    .big b {
+      font: 900 4.2rem/1 "Unbounded", sans-serif
+    }
+
+    .big span {
+      font: 700 .78rem/1.3 "Unbounded", sans-serif;
+      letter-spacing: .06em
+    }
+
+    .panel {
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin-bottom: 22px
+    }
+
+    .panel>h2 {
+      font-size: 1.3rem;
+      margin-bottom: 6px
+    }
+
+    .lead {
+      color: var(--mut);
+      margin: 0 0 22px;
+      max-width: 60ch
+    }
+
+    .sites {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px
+    }
+
+    .site {
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .site .ring {
+      --c: var(--red);
+      width: 92px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 4px solid var(--c);
+      outline: 2px solid var(--c);
+      outline-offset: -10px;
+      display: grid;
+      place-items: center;
+      font: 900 1.6rem/1 "Unbounded", sans-serif;
+      color: var(--c);
+      transform: rotate(var(--r, -8deg))
+    }
+
+    .site h3 {
+      font-size: 1.15rem
+    }
+
+    .site .tag {
+      display: inline-block;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--mut)
+    }
+
+    .site p {
+      margin: 0;
+      flex: 1
+    }
+
+    .site .btn {
+      align-self: flex-start
+    }
+
+    .new {
+      background: var(--red);
+      color: #fff;
+      font: 700 .7rem/1 "Figtree";
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-left: 6px;
+      vertical-align: middle
+    }
+
+    .soon {
+      border-style: dashed;
+      background: rgba(255, 255, 255, .55);
+      justify-content: center;
+      text-align: center;
+      color: var(--mut)
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: s
+    }
+
+    .steps li {
+      counter-increment: s;
+      padding-top: 54px;
+      position: relative
+    }
+
+    .steps li::before {
+      content: counter(s);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--sun);
+      display: grid;
+      place-items: center;
+      font: 900 1.1rem/1 "Unbounded", sans-serif
+    }
+
+    .steps b {
+      display: block;
+      font: 700 1rem/1.2 "Unbounded", sans-serif;
+      margin-bottom: 6px
+    }
+
+    .steps span {
+      color: var(--mut)
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 0 0 22px;
+      padding: 0;
+      list-style: none
+    }
+
+    .perks li {
+      border-top: 3px solid var(--ink);
+      padding-top: 10px
+    }
+
+    .perks b {
+      display: block;
+      font: 700 .95rem/1.2 "Unbounded", sans-serif;
+      margin-bottom: 4px
+    }
+
+    .perks span {
+      color: var(--mut);
+      font-size: .95rem
+    }
+
+    .site .ring img {
+      width: 70%;
+      height: 70%;
+      border-radius: 22%;
+      object-fit: cover;
+      display: block
+    }
+
+    .top .btn,
+    .mark {
+      white-space: nowrap
+    }
+
+    @media(max-width:600px) {
+      main {
+        padding: 14px 12px 40px
+      }
+
+      .top {
+        gap: 8px;
+        margin-bottom: 28px
+      }
+
+      .mark {
+        font-size: .88rem;
+        gap: 7px
+      }
+
+      .plus {
+        width: 28px;
+        height: 28px;
+        font-size: 1.2rem
+      }
+
+      .top .btn {
+        padding: 8px 14px !important;
+        font-size: .86rem
+      }
+
+      .hero {
+        gap: 24px;
+        margin-bottom: 40px
+      }
+
+      .big {
+        width: min(170px, 50vw)
+      }
+
+      .panel {
+        padding: 20px 16px
+      }
+
+      .sites {
+        grid-template-columns: 1fr
+      }
+    }
+
+    footer {
+      color: #9CC7BC;
+      font-size: .88rem;
+      text-align: center;
+      margin-top: 34px
+    }
+
+    footer a {
+      color: #fff
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      html {
+        scroll-behavior: auto
+      }
+
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="top">
+      <a class="mark" href="./"><span class="plus">+</span>Toujours Positif</a>
+      <span class="grow"></span>
+      <a class="btn ghost" href="passeport.html" style="padding:9px 18px">Mon passeport</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>De petits sites pour rigoler entre potes.</h1>
+        <p>Toujours Positif, c’est la maison de plusieurs mini-sites, faits pour s’amuser entre amis. Ouvre-les sans
+          compte, ou crée un seul compte pour tous : tes succès et tes records te suivent d’un site à l’autre.</p>
+        <div class="cta">
+          <a class="btn" href="#sites">Voir les sites</a>
+          <a class="btn ghost" href="#passeport">C’est quoi le passeport ?</a>
+          <button type="button" class="btn dark" data-install style="display:none">Installer l’app</button>
+        </div>
+      </div>
+      <div class="big" aria-hidden="true"><b>+</b><span>PASSEPORT<br>TOUJOURS POSITIF</span></div>
+    </section>
+
+    <section class="panel" id="sites">
+      <h2>Les sites</h2>
+      <p class="lead">Chaque site a son principe. Choisis celui qui te fait envie.</p>
+      <div class="sites" id="sites-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Comment ça marche</h2>
+      <p class="lead">Tu peux t’arrêter à la première étape.</p>
+      <ol class="steps">
+        <li><b>Ouvre un site</b><span>Clique sur « Ouvrir ». Certains se jouent sans compte, d’autres te proposent d’en
+            créer un.</span></li>
+        <li><b>Crée un seul compte</b><span>Une adresse email et un mot de passe suffisent. Ce compte marche sur tous
+            les sites Toujours Positif.</span></li>
+        <li><b>Retrouve tout dans ton passeport</b><span>Chaque site où tu as un compte y laisse un tampon, avec tes
+            succès et tes records.</span></li>
+      </ol>
+    </section>
+
+    <section class="panel" id="passeport">
+      <h2>Ton passeport</h2>
+      <p class="lead">Une page qui rassemble tout ce que tu fais sur Toujours Positif.</p>
+      <ul class="perks">
+        <li><b>Tampons</b><span>La liste des sites où tu as un compte, et ceux qu’il te reste à découvrir.</span></li>
+        <li><b>Succès et records</b><span>Calculés par le serveur à partir de ce que tu fais vraiment sur chaque
+            site.</span></li>
+        <li><b>Potes</b><span>Cherche un pseudo, abonne-toi, et vois sur quels sites il joue et ses records. Tu peux
+            masquer ton profil quand tu veux.</span></li>
+      </ul>
+      <a class="btn dark" href="passeport.html">Ouvrir mon passeport</a>
+    </section>
+
+    <footer>Fait entre potes. Tes données et tes droits : voir les <a
+        href="https://toujourspositif.github.io/mondegoutdemmi/confidentialite.html">règles de confidentialité</a>.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var SUPABASE_URL = "https://jkqkohhfoqaeszfzykbo.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_wZPckTyWZG-D9gs6HorRKA_snXc1h_O";
+      // Secours si la table "games" n'est pas encore remplie. Les nouveaux sites s'ajoutent dans Supabase (table games).
+      var FALLBACK = [
+        {slug: "mon-degout-de-mmi", name: "Mon dégoût de ...", logo: "logos/mon-degout.png", blurb: "Remplis ton tube selon ton degré de dégoût : plus il est plein, plus tu es écœuré. Tiens ton journal de bord pour dire ce qui va et ce qui ne va pas, et échange avec les autres dans le fil d’actualités. Tout se passe en clubs : crée le tien et partage avec tes amis votre dégoût de ce que vous voulez.", url: "https://toujourspositif.github.io/mondegoutdemmi/", color: "#D62839", needs_account: true},
+        {slug: "palmares", name: "Palmarès", logo: "logos/palmares.png", blurb: "Exporte une conversation WhatsApp et découvre qui a dit quoi dans ton groupe cette année, présenté en cartes façon récap de fin d’année. Avec un compte, garde tes analyses dans ton classeur et collectionne les cartes rares.", url: "https://toujourspositif.github.io/Palmares/", color: "#1F4FD8", needs_account: false}
+      ];
+      function h(tag, attrs) {
+        var n = document.createElement(tag);
+        for (var k in (attrs || {})) {if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]);}
+        for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.appendChild(arguments[i]);
+        return n;
+      }
+      function rot(slug) {var s = 0; for (var i = 0; i < slug.length; i++) s = (s * 31 + slug.charCodeAt(i)) % 997; return (s % 25) - 12;}
+      function draw(list) {
+        var box = document.getElementById("sites-list"); box.textContent = "";
+        list.forEach(function (g) {
+          var title = h("h3", {text: g.name});
+          if (g.is_new) title.appendChild(h("span", {class: "new", text: "nouveau"}));
+          box.appendChild(h("article", {class: "site"},
+            h("div", {class: "ring", style: "--c:" + g.color + ";--r:" + rot(g.slug) + "deg", "aria-hidden": "true"}, g.logo ? h("img", {src: g.logo, alt: "", width: "64", height: "64", loading: "lazy"}) : h("span", {text: g.name.charAt(0)})),
+            title,
+            h("span", {class: "tag", text: g.needs_account ? "Avec compte Toujours Positif" : "Compte facultatif"}),
+            h("p", {text: g.blurb || g.tagline || ""}),
+            h("a", {class: "btn dark", href: g.url, text: "Ouvrir " + g.name})));
+        });
+        box.appendChild(h("article", {class: "site soon"}, h("h3", {text: "Et la suite ?"}), h("p", {text: "D’autres sites arrivent. Ils apparaîtront ici dès leur sortie."})));
+      }
+      draw(FALLBACK);
+      try {
+        var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sb.from("games").select("*").order("sort").then(function (r) {
+          if (!r.error && r.data && r.data.length) draw(r.data);
+        });
+      } catch (e) { }
+    })();
+  </script>
+  <script src="install.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () { });
+      });
+    }
+  </script>
+</body>
+
+</html>

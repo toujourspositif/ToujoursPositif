@@ -3,7 +3,7 @@
   "short_name": "Toujours +",
   "description": "De petits sites pour rigoler entre potes, avec un seul compte et un passeport.",
   "lang": "fr",
-  "id": "./",
+  "id": "/tp/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
