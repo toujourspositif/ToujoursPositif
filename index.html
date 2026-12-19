@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Toujours +">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="install.js" defer></script>
   <script src="vendor/supabase.js"></script>
   <style>
     @font-face {
@@ -549,7 +550,6 @@
       } catch (e) { }
     })();
   </script>
-  <script src="install.js"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
